@@ -3,7 +3,6 @@ const pump = require('pump');
 const { series, parallel } = require('gulp');
 const Ts = require('gulp-typescript');
 const Sass = require('gulp-sass')(require('sass'));
-const Srcmap = require('gulp-sourcemaps');
 const Header = require('gulp-header');
 const Inject = require('gulp-inject-string');
 const Min = require('gulp-uglify-es').default;
@@ -110,9 +109,8 @@ const procTS_dev = () => {
     const timestamp = buildTime();
     const externalSearchCode = Fs.readFileSync('src/external_search.js', 'utf8');
     return pump(
-        Gulp.src(globs.app, { base: 'src' }),
-        // Start sourcemaps
-        Srcmap.init(),
+        // Sourcemaps : gérées par gulp lui-même (gulp-sourcemaps dépend de paquets vulnérables)
+        Gulp.src(globs.app, { base: 'src', sourcemaps: true }),
         // Inject information
         Inject.replace('##meta_timestamp##', timestamp),
         // Compile typescript
@@ -121,9 +119,7 @@ const procTS_dev = () => {
             "(function mamPlusHRouter() {\n    'use strict';\n    const host = window.location.hostname.toLowerCase();\n    const isMam = host === 'myanonamouse.net' || host.endsWith('.myanonamouse.net');\n    if (isMam) {\n",
             `\n        return;\n    }\n\n${externalSearchCode}\n})();`
         ),
-        // Write sourcemap
-        Srcmap.write(),
-        Gulp.dest(loc.dest),
+        Gulp.dest(loc.dest, { sourcemaps: true }),
         (err) => errorCB(err)
     );
 };
@@ -152,11 +148,9 @@ const sass_dev = () => {
     const loc = basePathEnv();
     //* This returned a `new Promise` prior to switching to `pump()`
     return pump(
-        Gulp.src(globs.style),
-        Srcmap.init(),
+        Gulp.src(globs.style, { sourcemaps: true }),
         Sass.sync().on('error', Sass.logError),
-        Srcmap.write(),
-        Gulp.dest(loc.dest),
+        Gulp.dest(loc.dest, { sourcemaps: true }),
         (err) => errorCB(err)
     );
 };
