@@ -36,4 +36,5 @@
 // @grant        GM_info
 // @grant        GM_getResourceText
 // @grant        GM_xmlhttpRequest
+// @connect      www.myanonamouse.net
 // ==/UserScript==
