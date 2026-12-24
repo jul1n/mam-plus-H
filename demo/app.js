@@ -64,70 +64,100 @@ for (const el of document.querySelectorAll('input[name="site"]')) el.addEventLis
 renderBook();
 
 // ---------------------------------------------------------------- Étagère
-const SHELF = [
-  ["Le Comte de Monte-Cristo", "Dumas, Alexandre", ["EPUB", "M4B"]],
-  ["Vingt mille lieues sous les mers", "Verne, Jules", ["EPUB"]],
-  ["Madame Bovary", "Flaubert, Gustave", []],
-  ["Les Misérables", "Hugo, Victor", ["EPUB", "MP3"]],
-  ["Un carnet de notes inédit", "Martin, Claire", null],
-  ["Le Rouge et le Noir", "Stendhal", ["PDF"]],
-];
-const tbody = $("#shelf");
-for (const [title, author] of SHELF) {
-  const tr = document.createElement("tr");
-  tr.innerHTML = "<td></td><td></td><td class='status'></td>";
-  tr.children[0].textContent = title;
-  tr.children[1].textContent = author;
-  tbody.append(tr);
-}
-$("#check-all").addEventListener("click", async () => {
-  const btn = $("#check-all");
-  btn.disabled = true;
-  const rows = [...tbody.rows];
-  for (const r of rows) { const s = r.querySelector(".status"); s.className = "status pending"; s.textContent = "[Vérification…]"; }
-  for (const [i, r] of rows.entries()) {
-    btn.textContent = `Vérification : ${i + 1} / ${rows.length}`;
-    await new Promise((ok) => setTimeout(ok, 450));
-    const [title, author, formats] = SHELF[i];
-    const cell = r.querySelector(".status");
-    cell.className = "status";
-    if (formats === null) {
-      cell.innerHTML = "<span class='none'>[🔴 Aucun]</span>";
-      continue;
-    }
+// `formats` : [] = trouvé sans format reconnu, null = aucun résultat, comme dans le script
+const LIVRES = [
+  { titre: "Le Comte de Monte-Cristo", auteur: "Dumas, Alexandre", formats: ["EPUB", "M4B"], fond: "#a03434", encre: "#fbeed3", motif: "ile", epais: 0.6, haut: 1.78 },
+  { titre: "Vingt mille lieues sous les mers", auteur: "Verne, Jules", formats: ["EPUB"], fond: "#1f4e6b", encre: "#dff0f2", motif: "mer", epais: 0.56, haut: 1.66 },
+  { titre: "Madame Bovary", auteur: "Flaubert, Gustave", formats: [], fond: "#e4b04a", encre: "#3a2508", motif: "fleur", epais: 0.42, haut: 1.55 },
+  { titre: "Les Misérables", auteur: "Hugo, Victor", formats: ["EPUB", "MP3"], fond: "#2f3f38", encre: "#f0dfb8", motif: "paves", epais: 0.68, haut: 1.84 },
+  { titre: "Un carnet de notes inédit", auteur: "Martin, Claire", formats: null, fond: "#cfd9c4", encre: "#26382c", motif: "lignes", epais: 0.34, haut: 1.46 },
+  { titre: "Le Rouge et le Noir", auteur: "Stendhal", formats: ["PDF"], fond: "#c9562f", encre: "#1a120e", motif: "duo", epais: 0.48, haut: 1.62 },
+].map((l) => ({ ...l, nom: cleanShelfAuthor(l.auteur), etat: "attente" }));
+const reponse = (l) => (l.formats === null ? "Aucun" : l.formats.length ? l.formats.join(" & ") : `MAM (${fakeCount(l.titre)})`);
+
+const sobre = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let scene = null, choisi = -1, enCours = false;
+
+function detailler() {
+  const l = LIVRES[choisi];
+  if (!l) return;
+  $("#lu").textContent = `${l.titre}, ${l.auteur}`;
+  $("#cherche").textContent = `${l.titre} ${l.nom}`;
+  const r = $("#reponse");
+  r.className = l.etat;
+  if (l.etat === "trouve") {
     const a = document.createElement("a");
-    a.className = "found";
-    a.href = buildMamSearchUrl(`${title} ${cleanShelfAuthor(author)}`);
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = formats.length ? `[🟢 ${formats.join(" & ")}]` : `[🟢 MAM (${fakeCount(title)})]`;
-    a.title = `Recherche : ${title} ${cleanShelfAuthor(author)}`;
-    cell.replaceChildren(a);
-  }
-  btn.textContent = "Vérification terminée !";
-});
-
-// ---------------------------------------------------------------- Onglets
-const tabs = [...document.querySelectorAll('[role="tab"]')];
-function select(tab) {
-  for (const t of tabs) {
-    const on = t === tab;
-    t.setAttribute("aria-selected", String(on));
-    t.tabIndex = on ? 0 : -1;
-    document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
-  }
-  tab.focus();
+    a.href = buildMamSearchUrl(`${l.titre} ${l.nom}`);
+    a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.textContent = `${reponse(l)}, ouvrir la recherche`;
+    r.replaceChildren(a);
+  } else r.textContent = { attente: "À vérifier", encours: "Vérification…", aucun: "Aucun résultat" }[l.etat];
 }
-tabs.forEach((tab, i) => {
-  tab.addEventListener("click", () => select(tab));
-  tab.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") select(tabs[(i + 1) % tabs.length]);
-    if (e.key === "ArrowLeft") select(tabs[(i - 1 + tabs.length) % tabs.length]);
-  });
+function marquer(i, etat) {
+  LIVRES[i].etat = etat;
+  scene?.repondre(i, etat, { attente: "À vérifier", encours: "…" }[etat] || reponse(LIVRES[i]));
+  if (i === choisi) detailler();
+}
+const verifier = (i) => marquer(i, LIVRES[i].formats === null ? "aucun" : "trouve");
+function choisir(i, annoncer = true) {
+  choisi = (i + LIVRES.length) % LIVRES.length;
+  if (!enCours && LIVRES[choisi].etat === "attente") verifier(choisi);
+  scene?.choisir(choisi);
+  detailler();
+  if (annoncer) { const l = LIVRES[choisi]; $("#annonce").textContent = `${l.titre}, ${l.nom} : ${l.etat === "trouve" ? reponse(l) : $("#reponse").textContent}`; }
+}
+$("#precedent").addEventListener("click", () => choisir(choisi < 0 ? LIVRES.length - 1 : choisi - 1));
+$("#suivant").addEventListener("click", () => choisir(choisi + 1));
+$("#check-all").addEventListener("click", async () => {
+  if (enCours) return;
+  enCours = true;
+  const btn = $("#check-all");
+  btn.setAttribute("aria-disabled", "true");
+  choisi = -1; scene?.choisir(-1);
+  LIVRES.forEach((_, i) => marquer(i, "attente"));
+  for (const i of LIVRES.keys()) {
+    btn.textContent = `Vérification : ${i + 1} / ${LIVRES.length}`;
+    if (choisi < 0 || choisi === i - 1) { choisi = i; detailler(); }
+    marquer(i, "encours");
+    await new Promise((ok) => setTimeout(ok, 420));
+    verifier(i);
+  }
+  enCours = false;
+  btn.removeAttribute("aria-disabled");
+  btn.textContent = "Vérifier de nouveau";
+  const n = LIVRES.filter((l) => l.formats).length;
+  $("#annonce").textContent = `Vérification terminée : ${n} livres trouvés sur ${LIVRES.length}.`;
 });
+$("#pupitre").hidden = false;
 
-// Version publiée, lue dans l'en-tête du script
-fetch("https://raw.githubusercontent.com/jul1n/mam-plus-H/master/release/mam-plus-H.user.js", { headers: { Range: "bytes=0-600" } })
-  .then((r) => r.text())
-  .then((t) => { const m = t.match(/@version\s+(\S+)/); if (m) $("#version").textContent = m[1]; })
-  .catch(() => {});
+// ---------------------------------------------------------------- Thème, clair au départ
+const racine = document.documentElement, theme = $("#theme");
+function appliquerTheme(sombre) {
+  if (sombre) racine.dataset.theme = "sombre"; else delete racine.dataset.theme;
+  theme.textContent = sombre ? "Thème clair" : "Thème sombre";
+  document.querySelector('meta[name="theme-color"]').content = sombre ? "#17211c" : "#f7f2e6";
+  scene?.theme(sombre);
+}
+theme.hidden = false;
+theme.addEventListener("click", () => {
+  const sombre = !racine.dataset.theme;
+  appliquerTheme(sombre);
+  try { localStorage.setItem("mamh-theme", sombre ? "sombre" : "clair"); } catch { /* choix non retenu */ }
+});
+appliquerTheme(Boolean(racine.dataset.theme));
+
+// ---------------------------------------------------------------- 3D, après le texte
+async function charger3D() {
+  try {
+    const { creerScene } = await import("./scene.js");
+    scene = creerScene($("#scene"), LIVRES, { reduit: sobre, surChoix: choisir });
+    appliquerTheme(Boolean(racine.dataset.theme));
+    LIVRES.forEach((l, i) => { if (l.etat !== "attente") marquer(i, l.etat); });
+    if (choisi < 0) choisir(1, false); else scene.choisir(choisi);
+    $("#scene").classList.add("prete");
+  } catch (e) {
+    console.info("Image fixe à la place de la 3D :", e.message);
+    if (choisi < 0) choisir(1, false);
+  }
+}
+if ("requestIdleCallback" in window) requestIdleCallback(charger3D, { timeout: 1200 }); else setTimeout(charger3D, 200);

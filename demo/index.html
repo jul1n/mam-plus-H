@@ -5,50 +5,72 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MAM+ H — de la fiche d’un livre à la recherche MAM, en un clic</title>
 <meta name="description" content="Démonstration de MAM+ H, script utilisateur pour Violentmonkey ou Tampermonkey : boutons de recherche MyAnonamouse sur Goodreads, Amazon, Babelio et StoryGraph, et vérification d’une étagère entière.">
-<meta name="theme-color" content="#151918">
-<link rel="stylesheet" href="shared.css">
+<meta name="theme-color" content="#f7f2e6">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://jul1n.github.io/mam-plus-H/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MAM+ H — l’étagère qui répond">
+<meta property="og:description" content="Un script gratuit pour les membres de MyAnonamouse : cherchez un livre, ou toute une étagère Goodreads, sans quitter la page.">
+<meta property="og:url" content="https://jul1n.github.io/mam-plus-H/">
+<meta property="og:image" content="https://jul1n.github.io/mam-plus-H/partage.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{if(localStorage.getItem("mamh-theme")==="sombre")document.documentElement.dataset.theme="sombre"}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<script src="app.js" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#demo">Aller à la démonstration</a>
 <header>
-  <a class="brand" href="#">mam+ h<span>🔎</span></a>
+  <a class="brand" href="#">MAM+ H</a>
   <nav aria-label="Navigation principale">
     <a href="#demo">Démonstration</a>
     <a href="#installer">Installer</a>
     <a href="https://github.com/jul1n/mam-plus-H" target="_blank" rel="noopener">GitHub ↗</a>
+    <button type="button" id="theme" hidden>Thème sombre</button>
   </nav>
 </header>
 <main>
   <section class="hero">
-    <p class="eyebrow">SCRIPT UTILISATEUR · VIOLENTMONKEY OU TAMPERMONKEY</p>
-    <h1>Vous lisez la fiche d’un livre.<br><em>MAM est à un clic.</em></h1>
-    <div class="hero-side">
-      <p>MAM+ H ajoute des boutons de recherche MyAnonamouse sur les fiches Goodreads, Amazon, Babelio et StoryGraph, et vérifie d’un coup toute une étagère.</p>
-      <div class="cta">
-        <a class="primary" href="https://github.com/jul1n/mam-plus-H/raw/master/release/mam-plus-H.user.js">Installer le script</a>
-        <a class="secondary" href="#demo">Voir la démo ↓</a>
+    <div class="hero-text">
+      <h1>Votre étagère vous répond.</h1>
+      <div>
+        <p>MAM+ H cherche vos livres sur MyAnonamouse depuis Goodreads, Amazon, Babelio et StoryGraph : une fiche, ou une étagère Goodreads entière.</p>
+        <div class="cta">
+          <a class="primary" href="https://github.com/jul1n/mam-plus-H/raw/master/release/mam-plus-H.user.js">Installer le script</a>
+          <a class="secondary" href="#demo">Essayer sur une fiche</a>
+        </div>
+        <p class="quiet">Gratuit, pour les membres de MyAnonamouse. Demande Violentmonkey ou Tampermonkey.</p>
       </div>
-      <p class="quiet">Version <span id="version">4.5.4</span> · s’installe à côté du MAM+ officiel, sans conflit de mise à jour.</p>
+    </div>
+
+    <div class="scene" id="scene">
+      <svg class="repli" viewBox="0 0 720 300" role="img" aria-label="Une étagère de six livres, avec une étiquette de réponse sous chacun"><g font-family="Georgia,serif" font-size="17" text-anchor="middle"><g id="repli-livres"><rect x="42" y="52" width="56" height="176" fill="#a03434"/><rect x="156" y="66" width="62" height="162" fill="#1f4e6b"/><rect x="274" y="78" width="48" height="150" fill="#e4b04a"/><rect x="384" y="46" width="68" height="182" fill="#2f3f38"/><rect x="506" y="88" width="42" height="140" fill="#cfd9c4"/><rect x="620" y="70" width="56" height="158" fill="#c9562f"/><text transform="translate(66 140) rotate(90)" fill="#fbeed3" font-size="14">Le Comte de Monte-Cristo</text><text transform="translate(183 147) rotate(90)" fill="#dff0f2" font-size="15">Vingt mille lieues</text><text transform="translate(294 153) rotate(90)" fill="#3a2508" font-size="15">Madame Bovary</text><text transform="translate(414 137) rotate(90)" fill="#f0dfb8" font-size="18">Les Misérables</text><text transform="translate(523 158) rotate(90)" fill="#26382c" font-size="14">Un carnet inédit</text><text transform="translate(644 149) rotate(90)" fill="#1a120e" font-size="15">Le Rouge et le Noir</text></g><rect x="10" y="228" width="700" height="14" fill="#d9bd90"/><g fill="#fffdf7" stroke="#d9bd90"><rect x="24" y="250" width="94" height="32"/><rect x="140" y="250" width="94" height="32"/><rect x="252" y="250" width="94" height="32"/><rect x="370" y="250" width="94" height="32"/><rect x="480" y="250" width="94" height="32"/><rect x="600" y="250" width="94" height="32"/></g><g fill="#1f6245" font-family="system-ui,sans-serif" font-size="14"><text x="71" y="271">EPUB, M4B</text><text x="187" y="271">EPUB</text><text x="299" y="271">MAM (6)</text><text x="417" y="271">EPUB, MP3</text><text x="527" y="271" fill="#a03434">Aucun</text><text x="647" y="271">PDF</text></g></g></svg>
+    </div>
+
+    <div class="pupitre" id="pupitre" hidden>
+      <div class="commandes">
+        <button type="button" class="primary" id="check-all">Vérifier toute l’étagère</button>
+        <span class="paire"><button type="button" id="precedent">Livre précédent</button><button type="button" id="suivant">Livre suivant</button></span>
+      </div>
+      <dl class="trajet">
+        <div><dt>Écrit sur Goodreads</dt><dd id="lu">Choisissez un livre sur l’étagère.</dd></div>
+        <div><dt>Cherché sur MAM</dt><dd id="cherche">Titre et auteur, remis dans l’ordre.</dd></div>
+        <div><dt>Réponse affichée</dt><dd id="reponse">Les formats trouvés.</dd></div>
+      </dl>
+      <p class="sr" id="annonce" role="status"></p>
+      <p class="quiet">Livres et réponses d’exemple : cette page n’interroge pas MAM. Sur votre étagère, le script vérifie les livres un par un, seulement quand vous cliquez.</p>
     </div>
   </section>
 
   <section id="demo">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">DÉMONSTRATION</p>
-        <h2>Ce que le script ajoute</h2>
+        <h2>Essayez sur la fiche d’un livre</h2>
       </div>
       <p>Une maquette neutre : sur le vrai site, les boutons prennent le style de la page. Les liens ouvrent la vraie recherche MAM (compte requis).</p>
     </div>
 
-    <div class="tabs" role="tablist" aria-label="Mode de démonstration">
-      <button role="tab" id="tab-book" aria-controls="panel-book" aria-selected="true">Fiche d’un livre</button>
-      <button role="tab" id="tab-shelf" aria-controls="panel-shelf" aria-selected="false" tabindex="-1">Étagère Goodreads</button>
-    </div>
-
-    <div class="panel demo" role="tabpanel" id="panel-book" aria-labelledby="tab-book">
+    <div class="panel demo">
       <div class="sites" role="radiogroup" aria-label="Site visité">
         <label><input type="radio" name="site" value="goodreads" checked> Goodreads</label>
         <label><input type="radio" name="site" value="amazon"> Amazon</label>
@@ -80,23 +102,12 @@
       </div>
       <p class="url-line"><span class="quiet">Adresse ouverte :</span> <code id="url"></code></p>
     </div>
-
-    <div class="panel demo" role="tabpanel" id="panel-shelf" aria-labelledby="tab-shelf" hidden>
-      <button type="button" class="check-all" id="check-all">🔎 Vérifier la disponibilité de tous les livres sur MAM</button>
-      <table class="shelf">
-        <caption class="sr">Étagère de démonstration</caption>
-        <thead><tr><th scope="col">Titre</th><th scope="col">Auteur</th><th scope="col">Sur MAM</th></tr></thead>
-        <tbody id="shelf"></tbody>
-      </table>
-      <p class="quiet">Résultats simulés pour la démonstration. Sur Goodreads, le script lit le titre et l’auteur de chaque ligne (« Dumas, Alexandre » devient « Alexandre Dumas »), interroge MAM livre par livre et signale les formats trouvés.</p>
-    </div>
   </section>
 
   <section id="installer">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">INSTALLER</p>
-        <h2>En deux clics</h2>
+        <h2>Installer le script</h2>
       </div>
       <p>Vous ne connaissez pas MyAnonamouse ? Ce script ne vous servira pas à grand-chose.</p>
     </div>
@@ -115,12 +126,12 @@
         <p>Sur Goodreads, les boutons s’insèrent entre « Je veux le lire » et le bouton d’achat. Si la page se redessine, ils reviennent d’eux-mêmes.</p>
       </div>
       <div>
-        <h3>À côté de MAM+</h3>
-        <p>Nom, auteur et espace de noms propres : MAM+ H cohabite avec le script officiel sans écraser ses mises à jour. Il reprend toutes ses améliorations de MAM.</p>
+        <h3>À côté du MAM+ d’origine</h3>
+        <p>Nom, auteur et espace de noms propres : MAM+ H cohabite avec le script d’origine sans écraser ses mises à jour. Il en reprend les améliorations du site MAM.</p>
       </div>
       <div>
-        <h3>Liens corrigés</h3>
-        <p>Les notifications de préférences MAM qui cassaient sur les sites extérieurs pointent désormais vers des adresses complètes et sécurisées.</p>
+        <h3>Ce qui est envoyé</h3>
+        <p>À l’ouverture d’une fiche, le titre et l’auteur partent aussitôt vers MAM, avec votre session si vous êtes connecté. Sur une étagère, rien ne part avant votre clic. Aucun autre site ne reçoit ces recherches.</p>
       </div>
     </div>
     <p class="quiet credit">MAM+ H est une adaptation de <a href="https://github.com/gardenshade/mam-plus" target="_blank" rel="noopener">MAM+ de gardenshade</a>.</p>
