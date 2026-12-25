@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MAM+ H — de la fiche d’un livre à la recherche MAM, en un clic</title>
-<meta name="description" content="Démonstration de MAM+ H, script utilisateur pour Violentmonkey ou Tampermonkey : boutons de recherche MyAnonamouse sur Goodreads, Amazon, Babelio et StoryGraph, et vérification d’une étagère entière.">
-<meta name="theme-color" content="#f7f2e6">
+<meta name="description" content="Un cabinet de vrais livres anciens à manipuler, pour comprendre MAM+ H : le script qui cherche vos livres sur MyAnonamouse depuis Goodreads, Amazon, Babelio et StoryGraph.">
+<meta name="theme-color" content="#dfe6dc">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://jul1n.github.io/mam-plus-H/">
 <meta property="og:type" content="website">
@@ -14,133 +14,199 @@
 <meta property="og:url" content="https://jul1n.github.io/mam-plus-H/">
 <meta property="og:image" content="https://jul1n.github.io/mam-plus-H/partage.png">
 <meta name="twitter:card" content="summary_large_image">
-<script>try{if(localStorage.getItem("mamh-theme")==="sombre")document.documentElement.dataset.theme="sombre"}catch(e){}</script>
+<script>(function(d){d.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("anime");try{if(localStorage.getItem("mamh-theme")==="sombre")d.dataset.theme="sombre"}catch(e){}})(document.documentElement)</script>
 <link rel="stylesheet" href="style.css">
 <script src="app.js" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#demo">Aller à la démonstration</a>
 <header>
-  <a class="brand" href="#">MAM+ H</a>
+  <a class="brand" href="#cabinet">MAM+ H</a>
   <nav aria-label="Navigation principale">
-    <a href="#demo">Démonstration</a>
+    <a href="#demo">Une fiche</a>
+    <a href="#rayon">Une étagère</a>
     <a href="#installer">Installer</a>
-    <a href="https://github.com/jul1n/mam-plus-H" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="gh" href="https://github.com/jul1n/mam-plus-H" target="_blank" rel="noopener">GitHub</a>
     <button type="button" id="theme" hidden>Thème sombre</button>
   </nav>
 </header>
 <main>
-  <section class="hero">
-    <div class="hero-text">
-      <h1>Votre étagère vous répond.</h1>
-      <div>
-        <p>MAM+ H cherche vos livres sur MyAnonamouse depuis Goodreads, Amazon, Babelio et StoryGraph : une fiche, ou une étagère Goodreads entière.</p>
-        <div class="cta">
-          <a class="primary" href="https://github.com/jul1n/mam-plus-H/raw/master/release/mam-plus-H.user.js">Installer le script</a>
-          <a class="secondary" href="#demo">Essayer sur une fiche</a>
+  <section id="cabinet" class="sequence" aria-label="Le cabinet de livres">
+    <div class="plateau" id="plateau">
+      <div class="scene" id="scene-a" role="group" aria-label="Étagère en 3D. Flèches gauche et droite : changer de livre. Entrée : prendre, puis ouvrir. R : retourner. Échap : ranger.">
+        <ul class="repli">
+          <li><img src="livres/quijote.webp" width="399" height="600" alt="Reliure noire et or de Don Quijote"></li>
+          <li><img src="livres/fables.webp" width="384" height="600" alt="Reliure verte à fleurons des Fables de La Fontaine"></li>
+          <li><img src="livres/invasion.webp" width="396" height="600" alt="Cartonnage Hetzel de L’Invasion de la mer"></li>
+          <li><img src="livres/antifer.webp" width="384" height="600" alt="Cartonnage Hetzel de Maître Antifer"></li>
+          <li><img src="livres/tour.webp" width="384" height="600" alt="Cartonnage Hetzel du Tour du monde en 80 jours"></li>
+          <li><img src="livres/drapeau.webp" width="381" height="600" alt="Cartonnage Hetzel de Face au drapeau"></li>
+          <li><img src="livres/dracula.webp" width="385" height="600" alt="Toile jaune de Dracula, 1897"></li>
+          <li><img src="livres/moliere.webp" width="420" height="600" alt="Toile bleue et or des Œuvres de Molière"></li>
+        </ul>
+      </div>
+      <div class="dock" id="dock" hidden>
+        <p class="tenu"><strong id="nom"></strong> <span id="reliure"></span></p>
+        <div class="gestes">
+          <button type="button" id="precedent" aria-label="Livre précédent">←</button>
+          <button type="button" class="fort" id="prendre">Prendre ce livre</button>
+          <button type="button" id="ouvrir" hidden>Ouvrir</button>
+          <button type="button" id="retourner" hidden>Retourner</button>
+          <button type="button" id="tourner" hidden>Tourner la page</button>
+          <button type="button" id="suivant" aria-label="Livre suivant">→</button>
         </div>
-        <p class="quiet">Gratuit, pour les membres de MyAnonamouse. Demande Violentmonkey ou Tampermonkey.</p>
       </div>
-    </div>
-
-    <div class="scene" id="scene">
-      <svg class="repli" viewBox="0 0 720 300" role="img" aria-label="Une étagère de six livres, avec une étiquette de réponse sous chacun"><g font-family="Georgia,serif" font-size="17" text-anchor="middle"><g id="repli-livres"><rect x="42" y="52" width="56" height="176" fill="#a03434"/><rect x="156" y="66" width="62" height="162" fill="#1f4e6b"/><rect x="274" y="78" width="48" height="150" fill="#e4b04a"/><rect x="384" y="46" width="68" height="182" fill="#2f3f38"/><rect x="506" y="88" width="42" height="140" fill="#cfd9c4"/><rect x="620" y="70" width="56" height="158" fill="#c9562f"/><text transform="translate(66 140) rotate(90)" fill="#fbeed3" font-size="14">Le Comte de Monte-Cristo</text><text transform="translate(183 147) rotate(90)" fill="#dff0f2" font-size="15">Vingt mille lieues</text><text transform="translate(294 153) rotate(90)" fill="#3a2508" font-size="15">Madame Bovary</text><text transform="translate(414 137) rotate(90)" fill="#f0dfb8" font-size="18">Les Misérables</text><text transform="translate(523 158) rotate(90)" fill="#26382c" font-size="14">Un carnet inédit</text><text transform="translate(644 149) rotate(90)" fill="#1a120e" font-size="15">Le Rouge et le Noir</text></g><rect x="10" y="228" width="700" height="14" fill="#d9bd90"/><g fill="#fffdf7" stroke="#d9bd90"><rect x="24" y="250" width="94" height="32"/><rect x="140" y="250" width="94" height="32"/><rect x="252" y="250" width="94" height="32"/><rect x="370" y="250" width="94" height="32"/><rect x="480" y="250" width="94" height="32"/><rect x="600" y="250" width="94" height="32"/></g><g fill="#1f6245" font-family="system-ui,sans-serif" font-size="14"><text x="71" y="271">EPUB, M4B</text><text x="187" y="271">EPUB</text><text x="299" y="271">MAM (6)</text><text x="417" y="271">EPUB, MP3</text><text x="527" y="271" fill="#a03434">Aucun</text><text x="647" y="271">PDF</text></g></g></svg>
-    </div>
-
-    <div class="pupitre" id="pupitre" hidden>
-      <div class="commandes">
-        <button type="button" class="primary" id="check-all">Vérifier toute l’étagère</button>
-        <span class="paire"><button type="button" id="precedent">Livre précédent</button><button type="button" id="suivant">Livre suivant</button></span>
-      </div>
-      <dl class="trajet">
-        <div><dt>Écrit sur Goodreads</dt><dd id="lu">Choisissez un livre sur l’étagère.</dd></div>
-        <div><dt>Cherché sur MAM</dt><dd id="cherche">Titre et auteur, remis dans l’ordre.</dd></div>
-        <div><dt>Réponse affichée</dt><dd id="reponse">Les formats trouvés.</dd></div>
-      </dl>
       <p class="sr" id="annonce" role="status"></p>
-      <p class="quiet">Livres et réponses d’exemple : cette page n’interroge pas MAM. Sur votre étagère, le script vérifie les livres un par un, seulement quand vous cliquez.</p>
+    </div>
+
+    <div class="recit">
+      <div class="etape accueil" id="accueil">
+        <h1>Votre étagère vous répond.</h1>
+        <p>MAM+ H cherche vos livres sur MyAnonamouse depuis Goodreads, Amazon, Babelio et StoryGraph.</p>
+        <p class="cta"><a class="bouton" href="https://github.com/jul1n/mam-plus-H/raw/master/release/mam-plus-H.user.js">Installer le script</a> <span class="astuce">Glissez pour fouiller, touchez pour prendre.</span></p>
+      </div>
+      <article class="etape gauche"><div class="fiche">
+        <h2>Vous ouvrez la fiche d’un livre</h2>
+        <p>Le script y lit deux choses : le titre et l’auteur. Rien d’autre de la page ne l’intéresse.</p>
+        <dl><div><dt>Titre</dt><dd id="lu-titre">Mirifiques Aventures de Maître Antifer (Voyages extraordinaires)</dd></div><div><dt>Auteur</dt><dd id="lu-auteur">Verne, Jules</dd></div></dl>
+        <p class="note">Écrit comme sur une étagère Goodreads.</p>
+        <button type="button" class="voir" data-etape="1" hidden>Montrer cette étape</button>
+      </div></article>
+      <article class="etape droite"><div class="fiche">
+        <h2>Celui-ci s’ouvre vraiment</h2>
+        <blockquote><p id="extrait" lang="fr">Ce matin-là, — 9 septembre 1831, — le capitaine quitta sa cabine à six heures et monta sur la dunette.</p></blockquote>
+        <p class="note" id="page">Les trois premières pages de l’édition Hetzel de 1894, illustrée par George Roux.</p>
+        <button type="button" class="voir" data-etape="2" hidden>Montrer cette étape</button>
+      </div></article>
+      <article class="etape gauche"><div class="fiche">
+        <h2>Le nom est remis à l’endroit</h2>
+        <p>Sur une étagère, le script inverse « Nom, Prénom », retire les astérisques et ce que le titre porte entre parenthèses.</p>
+        <p class="avant"><s id="avant">Mirifiques Aventures de Maître Antifer (Voyages extraordinaires) Verne, Jules</s></p>
+        <p class="apres" id="apres">Mirifiques Aventures de Maître Antifer Jules Verne</p>
+        <button type="button" class="voir" data-etape="3" hidden>Montrer cette étape</button>
+      </div></article>
+      <article class="etape droite"><div class="fiche">
+        <h2>MAM répond sur place</h2>
+        <p>Les formats trouvés s’affichent, et l’étiquette mène à la recherche.</p>
+        <p><a class="reponse trouve" id="reponse" target="_blank" rel="noopener noreferrer" href="https://www.myanonamouse.net/tor/browse.php?tor%5BsearchType%5D=all&amp;tor%5BsearchIn%5D=torrents&amp;tor%5Btext%5D=Mirifiques+Aventures+de+Ma%C3%AEtre+Antifer+Jules+Verne">EPUB &amp; M4B</a></p>
+        <label class="bascule js-seul"><input type="checkbox" class="session" checked> Session MAM ouverte</label>
+        <p class="note">Réponses d’exemple : cette page n’interroge pas MAM.</p>
+        <button type="button" class="voir" data-etape="4" hidden>Montrer cette étape</button>
+      </div></article>
     </div>
   </section>
 
-  <section id="demo">
-    <div class="section-heading">
-      <div>
-        <h2>Essayez sur la fiche d’un livre</h2>
-      </div>
-      <p>Une maquette neutre : sur le vrai site, les boutons prennent le style de la page. Les liens ouvrent la vraie recherche MAM (compte requis).</p>
-    </div>
-
-    <div class="panel demo">
+  <section id="demo" class="bande">
+    <div class="titre"><h2>Où se glissent les boutons</h2>
+      <p>Changez de site, de livre, ou écrivez les vôtres : la recherche suit. Maquette neutre ; sur Goodreads, les boutons prennent le style de la page.</p></div>
+    <div class="choix">
       <div class="sites" role="radiogroup" aria-label="Site visité">
-        <label><input type="radio" name="site" value="goodreads" checked> Goodreads</label>
-        <label><input type="radio" name="site" value="amazon"> Amazon</label>
-        <label><input type="radio" name="site" value="babelio"> Babelio</label>
-        <label><input type="radio" name="site" value="storygraph"> StoryGraph</label>
+        <label><input type="radio" name="site" value="goodreads" checked> <span>Goodreads</span></label>
+        <label><input type="radio" name="site" value="amazon"> <span>Amazon</span></label>
+        <label><input type="radio" name="site" value="babelio"> <span>Babelio</span></label>
+        <label><input type="radio" name="site" value="storygraph"> <span>StoryGraph</span></label>
       </div>
-      <div class="mock">
-        <div class="mock-bar" aria-hidden="true"><span></span><span></span><span></span><em id="mock-url">www.goodreads.com/book/show/…</em></div>
-        <div class="book">
-          <div class="cover" aria-hidden="true"><span id="cover-title">Le Comte de Monte-Cristo</span></div>
-          <div class="book-body">
-            <label class="field"><span>Titre</span><input id="title" value="Le Comte de Monte-Cristo" autocomplete="off"></label>
-            <label class="field"><span>Auteur</span><input id="author" value="Alexandre Dumas" autocomplete="off"></label>
-            <div class="site-actions" id="site-actions">
-              <span class="fake-btn primary-fake" id="fake-1">Je veux le lire</span>
-              <div class="injected" id="injected">
-                <a id="btn-full" target="_blank" rel="noopener noreferrer">🔎 Rechercher sur MAM (Titre + Auteur)</a>
-                <a id="btn-title" class="second" target="_blank" rel="noopener noreferrer">🔎 Rechercher sur MAM (Titre seul)</a>
-              </div>
-              <span class="fake-btn" id="fake-2">Acheter</span>
-            </div>
-            <p class="where" id="where"></p>
+      <div class="vignettes" id="vignettes" role="group" aria-label="Livre affiché"></div>
+    </div>
+    <div class="page-site">
+      <p class="adresse" id="mock-url">www.goodreads.com/book/show/…</p>
+      <div class="notice">
+        <img id="couverture" src="livres/antifer.webp" width="384" height="600" alt="" loading="lazy">
+        <div class="corps" id="corps">
+          <div class="champs">
+            <label>Titre <input id="title" value="Mirifiques Aventures de Maître Antifer" autocomplete="off"></label>
+            <label>Auteur <input id="author" value="Jules Verne" autocomplete="off"></label>
           </div>
+          <span class="faux" id="fake-1">Je veux le lire</span>
+          <div class="injected" id="injected">
+            <a id="btn-full" target="_blank" rel="noopener noreferrer" href="https://www.myanonamouse.net/tor/browse.php">🔎 Rechercher sur MAM (Titre + Auteur)</a>
+            <a id="btn-title" class="second" target="_blank" rel="noopener noreferrer" href="https://www.myanonamouse.net/tor/browse.php">🔎 Rechercher sur MAM (Titre seul)</a>
+          </div>
+          <span class="faux" id="fake-2">Acheter</span>
         </div>
       </div>
-      <div class="counts">
-        <label class="switch"><input type="checkbox" id="logged"> Simuler une session MAM ouverte</label>
-        <p class="quiet">Connecté à MAM, le script interroge la recherche en arrière-plan et affiche le nombre de résultats dans chaque bouton.</p>
-      </div>
-      <p class="url-line"><span class="quiet">Adresse ouverte :</span> <code id="url"></code></p>
+      <p class="where" id="where">Sur Goodreads : entre « Je veux le lire » et le bouton d’achat.</p>
+    </div>
+    <div class="sous-page">
+      <label class="bascule js-seul"><input type="checkbox" class="session" id="logged" checked> Session MAM ouverte : le nombre de résultats s’ajoute (chiffres d’exemple)</label>
+      <p class="adresse-mam">Adresse ouverte (compte MAM requis) : <code id="url">https://www.myanonamouse.net/tor/browse.php</code></p>
     </div>
   </section>
 
-  <section id="installer">
-    <div class="section-heading">
-      <div>
-        <h2>Installer le script</h2>
+  <section id="rayon" class="sequence" aria-labelledby="titre-rayon">
+    <div class="plateau">
+      <div class="scene" id="scene-b"></div>
+      <div class="pupitre">
+        <h2 id="titre-rayon">Toute l’étagère, livre après livre</h2>
+        <p class="ligne" id="ligne">Un clic lance la vérification. Le script laisse six dixièmes de seconde entre deux livres.</p>
+        <div class="gestes js-seul">
+          <button type="button" class="fort" id="check-all">Vérifier tous les livres</button>
+          <label class="bascule"><input type="checkbox" class="session" checked> Session MAM ouverte</label>
+        </div>
       </div>
-      <p>Vous ne connaissez pas MyAnonamouse ? Ce script ne vous servira pas à grand-chose.</p>
     </div>
-    <ol class="steps">
+  </section>
+
+  <section class="bande releve">
+    <div class="titre"><h2>Le relevé de cette étagère</h2><p>Les règles sont celles du script. Les titres sont vrais, les réponses inventées pour l’exemple.</p></div>
+    <div class="table" tabindex="0" role="region" aria-label="Relevé de l’étagère">
+    <table><thead><tr><th scope="col">Sur l’étagère</th><th scope="col">Cherché sur MAM</th><th scope="col">Étiquette</th></tr></thead>
+      <tbody id="releve">
+        <tr><td>Don Quijote de la Mancha, Cervantes Saavedra, Miguel de</td><td>Don Quijote de la Mancha Miguel de Cervantes Saavedra</td><td>EPUB &amp; PDF</td></tr>
+        <tr><td>Fables, La Fontaine, Jean de</td><td>Fables Jean de La Fontaine</td><td>PDF</td></tr>
+        <tr><td>L’Invasion de la mer, Verne, Jules</td><td>L’Invasion de la mer Jules Verne</td><td>MAM (2)</td></tr>
+        <tr><td>Mirifiques Aventures de Maître Antifer (Voyages extraordinaires), Verne, Jules</td><td>Mirifiques Aventures de Maître Antifer Jules Verne</td><td>EPUB &amp; M4B</td></tr>
+        <tr><td>Le Tour du monde en quatre-vingts jours (Voyages extraordinaires), Verne, Jules</td><td>Le Tour du monde en quatre-vingts jours Jules Verne</td><td>EPUB &amp; MP3</td></tr>
+        <tr><td>Face au drapeau, Verne, Jules</td><td>Face au drapeau Jules Verne</td><td>Aucun</td></tr>
+        <tr><td>Dracula, Stoker, Bram</td><td>Dracula Bram Stoker</td><td>EPUB &amp; M4B &amp; MP3</td></tr>
+        <tr><td>Œuvres de Molière, Molière*</td><td>Œuvres de Molière Molière</td><td>MAM (3)</td></tr>
+      </tbody></table>
+    </div>
+    <div class="lecteur js-seul">
+      <div><h3>Comment l’étiquette choisit ses mots</h3>
+      <p>Elle cherche <em>epub</em>, <em>m4b</em> ou <em>m4a</em>, <em>pdf</em> et <em>mp3</em> dans le titre de chaque résultat. Modifiez ces résultats inventés, ou videz-les.</p></div>
+      <div class="resultats">
+        <label>Résultat 1 <input class="recu" value="Dracula [EPUB]" autocomplete="off"></label>
+        <label>Résultat 2 <input class="recu" value="Dracula, lu en entier (m4a)" autocomplete="off"></label>
+        <label>Résultat 3 <input class="recu" value="Dracula, édition annotée" autocomplete="off"></label>
+        <p>Étiquette : <output class="reponse trouve" id="etiquette">EPUB &amp; M4B</output></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="installer" class="bande">
+    <div class="titre"><h2>Installer le script</h2><p>Gratuit, pour les membres de MyAnonamouse. Sans compte MAM, il ne vous servira pas à grand-chose.</p></div>
+    <ol class="pas">
       <li><h3>Un gestionnaire de scripts</h3><p>Installez <a href="https://violentmonkey.github.io/get-it/" target="_blank" rel="noopener">Violentmonkey</a> ou Tampermonkey dans votre navigateur. Greasemonkey n’est pas recommandé.</p></li>
-      <li><h3>Le script</h3><p>Cliquez sur <a href="https://github.com/jul1n/mam-plus-H/raw/master/release/mam-plus-H.user.js">Installer le script</a> : le gestionnaire affiche ses autorisations, validez.</p></li>
+      <li><h3>Le script</h3><p><a href="https://github.com/jul1n/mam-plus-H/raw/master/release/mam-plus-H.user.js">Installer le script</a> : le gestionnaire affiche ses autorisations, validez.</p></li>
       <li><h3>Votre compte MAM</h3><p>Connectez-vous à MyAnonamouse dans le même navigateur : les compteurs de résultats en dépendent.</p></li>
-      <li><h3>Ouvrez une fiche</h3><p>Goodreads, Amazon, Babelio ou StoryGraph : les boutons apparaissent sous le titre. Les mises à jour arrivent seules.</p></li>
+      <li><h3>Ouvrez une fiche</h3><p>Goodreads, Amazon, Babelio ou StoryGraph : les boutons apparaissent. Les mises à jour arrivent seules.</p></li>
     </ol>
+    <div class="savoir">
+      <div><h3>Ce qui est envoyé</h3><p>À l’ouverture d’une fiche, le titre et l’auteur partent aussitôt vers MAM, avec votre session si vous êtes connecté. Sur une étagère, rien ne part avant votre clic. Aucun autre site ne reçoit ces recherches.</p></div>
+      <div><h3>À côté du MAM+ d’origine</h3><p>Nom, auteur et espace de noms propres : MAM+ H cohabite avec le script d’origine sans écraser ses mises à jour. Il en reprend les améliorations du site MAM. C’est une adaptation de <a href="https://github.com/gardenshade/mam-plus" target="_blank" rel="noopener">MAM+ de gardenshade</a>.</p></div>
+    </div>
   </section>
 
-  <section>
-    <div class="grid3">
-      <div>
-        <h3>Toujours à sa place</h3>
-        <p>Sur Goodreads, les boutons s’insèrent entre « Je veux le lire » et le bouton d’achat. Si la page se redessine, ils reviennent d’eux-mêmes.</p>
-      </div>
-      <div>
-        <h3>À côté du MAM+ d’origine</h3>
-        <p>Nom, auteur et espace de noms propres : MAM+ H cohabite avec le script d’origine sans écraser ses mises à jour. Il en reprend les améliorations du site MAM.</p>
-      </div>
-      <div>
-        <h3>Ce qui est envoyé</h3>
-        <p>À l’ouverture d’une fiche, le titre et l’auteur partent aussitôt vers MAM, avec votre session si vous êtes connecté. Sur une étagère, rien ne part avant votre clic. Aucun autre site ne reçoit ces recherches.</p>
-      </div>
-    </div>
-    <p class="quiet credit">MAM+ H est une adaptation de <a href="https://github.com/gardenshade/mam-plus" target="_blank" rel="noopener">MAM+ de gardenshade</a>.</p>
+  <section class="bande credits" aria-labelledby="titre-credits">
+    <h2 id="titre-credits">D’où viennent ces livres</h2>
+    <p>Photographies et numérisations réelles, recadrées et compressées, prises sur Wikimedia Commons. Sauf pour « L’Invasion de la mer », les dos et les plats arrière n’ont pas été photographiés : ils sont recomposés dans la couleur de la reliure. Les pages ne viennent pas toujours du même exemplaire que la couverture. Détail des fichiers dans <a href="https://github.com/jul1n/mam-plus-H/blob/master/demo/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>.</p>
+    <ul>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Reliure_d%27Engel_-_btv1b10661129r.jpg">L’Invasion de la mer</a>, reliure d’Engel, BnF, domaine public. <a href="https://commons.wikimedia.org/wiki/File:Verne_-_L%E2%80%99Invasion_de_la_mer_-_Le_Phare_du_bout_du_monde,_Hetzel,_1905.djvu">Pages</a>, domaine public.</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:HetzelMaitreAntifer.jpg">Maître Antifer</a>, reliure de Jean Engel, <a href="https://creativecommons.org/licenses/by-sa/2.5/deed.fr">CC BY-SA 2.5</a>, recadrée. <a href="https://commons.wikimedia.org/wiki/File:Verne_-_Mirifiques_aventures_de_Ma%C3%AEtre_Antifer,_1894.djvu">Pages</a>, domaine public.</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:HetzelFaceAuDrapeau.jpg">Face au drapeau</a>, reliure de Jean Engel, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr">CC BY-SA 3.0</a>, recadrée. <a href="https://commons.wikimedia.org/wiki/File:Fonds_Jules_Verne._%C5%92uvres_de_Jules_Verne._Romans._Face_au_drapeau_-_btv1b10558623s_(003_of_206).jpg">Manuscrit</a>, BnF, domaine public.</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Verne_Tour_du_Monde.jpg">Le Tour du monde</a>, reliure de Jean Engel, domaine public. <a href="https://commons.wikimedia.org/wiki/File:Verne_-_Le_Tour_du_monde_en_quatre-vingts_jours.djvu">Pages</a>, domaine public.</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Dracula-First-Edition-1897_(cropped).jpg">Dracula</a>, 1897, British Library, domaine public. <a href="https://commons.wikimedia.org/wiki/File:Dracula.djvu">Pages</a>, domaine public.</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:El_Ingenioso_hidalgo_Don_Quijote_de_la_Mancha_-_Upper_cover_(c150k11).jpg">Don Quijote</a>, reliure de Simier, British Library, CC0. <a href="https://commons.wikimedia.org/wiki/File:Titelblatt_der_Erstausgabe_von-Don_Quijote.jpg">Titre de 1605</a> et planche de Gustave Doré gravée par Pisan, domaine public.</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Fables_..._illustrees_par_J._J._Grandville._Nouvelle-edition._(Notice_sur_La_Fontaine.)_-_Upper_cover_(c44a10).jpg">Fables</a>, British Library, CC0. <a href="https://commons.wikimedia.org/wiki/File:Grandville_-_Fables_de_La_Fontaine_-_02-14_._Le_Li%C3%A8vre_et_les_Grenouilles.jpg">Gravures d’après Grandville</a>, domaine public.</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Ouvres_de_Moliere,_precedees_d%27une_notice_sur_sa_vie_et_ses_ouvrages_par_M._Sainte-Beuve._-_Upper_cover_(c155a1).jpg">Œuvres de Molière</a>, plaque de Kronheim, British Library, CC0. <a href="https://commons.wikimedia.org/wiki/File:Les_Amants_magnifiques_-_%C5%92uvres_de_Moli%C3%A8re,_tome_2,_Paris_1835-1836_-_page_424.png">Page 424</a>, domaine public.</li>
+    </ul>
   </section>
 </main>
 <footer>
-  <a class="brand" href="https://cosmics.fr/">cosmics<span>✳</span></a>
-  <p>MAM+ H · script utilisateur libre</p>
-  <a href="https://github.com/jul1n/mam-plus-H" target="_blank" rel="noopener">Le code sur GitHub ↗</a>
+  <a class="brand" href="https://cosmics.fr/">cosmics<span aria-hidden="true">✳</span></a>
+  <p>MAM+ H, script utilisateur libre</p>
+  <a href="https://github.com/jul1n/mam-plus-H" target="_blank" rel="noopener">Le code sur GitHub</a>
 </footer>
 </body>
 </html>
